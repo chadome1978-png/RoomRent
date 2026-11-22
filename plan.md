@@ -12,7 +12,7 @@ RoomRent เป็นเว็บแอปภาษาไทยแบบ respons
 
 เพิ่มการตั้งค่า PromptPay ID และชื่อผู้รับเงินไว้ใน shared dataset และไฟล์สำรอง; บิลที่ยังรอชำระแสดง QR PromptPay แบบระบุยอดสุทธิบนตัวอย่างและใบแจ้งที่พิมพ์/บันทึก PDF ได้; บิลที่ชำระแล้วซ่อน QR เพื่อป้องกันการจ่ายซ้ำ; หากยังไม่ตั้งค่าให้มีทางลัดไปหน้าตั้งค่า; การสร้าง payload และ QR ใช้ไลบรารี JavaScript ที่ bundle อยู่ใน static PWA เพื่อทำงานออฟไลน์ ไม่ส่ง PromptPay ID หรือข้อมูลบิลไปบริการ QR ภายนอก; QR เป็นเพียงคำขอชำระเงิน และการสแกนไม่เปลี่ยนสถานะบิลเป็นชำระแล้วอัตโนมัติ
 
-PWA ใช้ manifest ที่แอปเป็นเจ้าของ มีไอคอนและหน้าตา standalone, service worker สำหรับ precache ไฟล์ HTML/JS/CSS/ไอคอนของ app shell และแสดง app shell เมื่อเปิดออฟไลน์; ข้อมูล cloud ทุกประเภทไม่ถูกแคชโดย service worker และอ่าน/บันทึกไม่ได้ขณะออฟไลน์ โดยต้องแสดงสถานะชัดเจนและไม่เก็บการแก้ไขที่ยัง sync ไม่สำเร็จให้ดูเหมือนบันทึกแล้ว บิลยังใช้กระดาษสีขาวเพื่ออ่านและพิมพ์ได้ชัด แม้ส่วนจัดการใช้ธีมมืด
+PWA ใช้ manifest ที่แอปเป็นเจ้าของ มีไอคอนและหน้าตา standalone, service worker สำหรับ precache ไฟล์ HTML/JS/CSS/ไอคอนของ app shell และแสดง app shell เมื่อเปิดออฟไลน์; ข้อมูล cloud ทุกประเภทไม่ถูกแคชโดย service worker และอ่าน/บันทึกไม่ได้ขณะออฟไลน์ โดยต้องแสดงสถานะชัดเจนและไม่เก็บการแก้ไขที่ยัง sync ไม่สำเร็จให้ดูเหมือนบันทึกแล้ว บิลยังใช้กระดาษสีขาวเพื่ออ่านและพิมพ์ได้ชัด แม้ส่วนจัดการใช้ธีม Dark Pine
 
 ## โครงสร้างหลัก
 
@@ -27,7 +27,7 @@ PWA ใช้ manifest ที่แอปเป็นเจ้าของ ม�
 - `client/src/components/roomrent/RoomDialog.tsx`, `InvoicePreview.tsx` และ `PromptPayQr.tsx`: ฟอร์มข้อมูลห้อง ตัวอย่าง/พิมพ์/แชร์บิลผ่าน LINE และสร้าง QR PromptPay ตามยอดบิล
 - `client/src/components/roomrent/FinanceDashboard.tsx`, `ExpenseDialog.tsx` และ `finance.ts`: กราฟสรุปกระแสเงินสด 6 เดือน รายการค่าใช้จ่าย และการคำนวณแยกตามรอบเดือน/หมวด
 - `client/src/main.tsx`, `client/index.html` และ `client/public/manifest.webmanifest`, `client/public/sw.js`, ไอคอน: app entry, metadata สำหรับ iPhone/PWA และ offline app-shell cache
-- `client/src/index.css`: ธีมมืดแบบ charcoal/pine, responsive layout และ media สำหรับพิมพ์ใบแจ้งค่าเช่า
+- `client/src/index.css`: ธีม Dark Pine, responsive layout และ media สำหรับพิมพ์ใบแจ้งค่าเช่า
 - `client/public/manus-routes.json`: ประกาศ route หน้าหลักให้ตรงกับเว็บ
 - `drizzle/`, `server/` และ auth ของ starter: โค้ดเก่าที่มีอยู่ก่อนหน้า ไม่ถูกเรียกจาก client PWA; จะไม่เปิด container/API deployment สำหรับเวอร์ชัน local-only และจะไม่ลบฐานข้อมูลเดิมโดยอัตโนมัติ
 - `app.config.ts`: project logo URL แบบ HTTPS literal ตามข้อกำหนดของ Webdev
@@ -150,3 +150,9 @@ Service Worker ปรับเป็น `roomrent-pwa-v13` และแคชไ
 ## QA สดหลังปล่อย Production — 15 พฤศจิกายน 2026
 
 ตรวจหน้า Cloudflare Production แบบไม่เขียนข้อมูลที่ viewport มือถือ 390×844: หน้าและ navigation ภาพรวม/ห้องพัก/บิล/การเงินทำงาน ไม่มี horizontal overflow หรือ browser errors; shared dataset ยังว่าง (0 ห้อง/บิล/รายจ่าย); ไม่มีการเรียก Supabase mutation. การเปิดฟอร์ม PromptPay และรายจ่ายพบข้อความเก่าว่าเก็บเฉพาะในอุปกรณ์ ทั้งที่ save handlers บันทึกผ่าน shared updater. ผู้ใช้อนุมัติให้แก้เฉพาะข้อความตาม mode—shared mode ต้องบอกว่าเป็นข้อมูลสาธารณะบน Supabase; local fallback คงข้อความอุปกรณ์—เพิ่ม unit tests และส่งผ่าน GitHub `main` เพื่อ deploy Cloudflare Production. ไม่เปลี่ยน schema, RPC, credentials หรือข้อมูล production และไม่ publish ผ่าน Webdev.
+
+## Visual refresh — pastel sky & candy pink
+
+ตามคำขอผู้ใช้ ปรับชั้นนำเสนอจาก dark charcoal/pine เป็นธีมพาสเทลฟ้า–ชมพูที่ได้แรงบันดาลใจจากภาพอ้างอิง: พื้นหลังฟ้าอ่อน/ชมพูอ่อน, การ์ดสีขาวขอบชมพู, ปุ่มสีชมพู, accent ฟ้าอมเขียว และ welcome card ใช้ภาพอ้างอิงเป็นภาพตกแต่งด้านขวา. คงลำดับข้อมูล, ฟังก์ชัน, การพิมพ์บิลสีขาว, การอ่านง่าย, touch target และ responsive layout เดิมไว้; ใช้ `client/public/hello-kitty-ui.webp` เป็น asset ที่บีบอัดแล้ว และเพิ่ม reduced-motion fallback.
+
+ภายหลังผู้ใช้ขอให้เพิ่มการปรับแต่งเป็นโทน Dark จึงกำหนด Dark UI เป็นธีมหลักล่าสุด: charcoal/pine background, teal primary actions, green/amber/blue semantic status colors, dark cards/forms/dialogs และ welcome card ใช้ภาพประกอบแบบ dark overlay เพื่อรักษา mood เดียวกัน. Invoice paper ยังคงเป็นสีขาวสำหรับอ่าน/พิมพ์ และคง responsive/mobile กับ reduced-motion ไว้.
