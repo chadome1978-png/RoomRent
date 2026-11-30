@@ -47,6 +47,8 @@ export type RentalInvoice = {
 export type PromptPaySettings = {
   id: string;
   recipientName: string;
+  /** Optional bank account for manual bank transfer; not used to create a PromptPay QR. */
+  bankAccount?: string;
 };
 
 export type ExpenseCategory = "maintenance" | "utilities" | "cleaning" | "staff" | "supplies" | "tax" | "other";
@@ -162,8 +164,10 @@ function isInvoice(value: unknown): value is RentalInvoice {
 function isPromptPaySettings(value: unknown): value is PromptPaySettings {
   if (!isRecord(value) || typeof value.id !== "string" || typeof value.recipientName !== "string") return false;
   const id = value.id.replace(/\D/g, "");
-  const validId = value.id === id && ((id.length === 10 && id.startsWith("0")) || id.length === 13 || id.length === 15);
-  return validId && value.recipientName.trim().length > 0 && value.recipientName.length <= 80;
+  const bankAccount = value.bankAccount === undefined ? "" : value.bankAccount;
+  const validId = value.id === id && (id === "" || ((id.length === 10 && id.startsWith("0")) || id.length === 13 || id.length === 15));
+  const validBankAccount = typeof bankAccount === "string" && (bankAccount === "" || (/^\d{6,20}$/.test(bankAccount)));
+  return validId && validBankAccount && (id.length > 0 || bankAccount.length > 0) && value.recipientName.trim().length > 0 && value.recipientName.length <= 80;
 }
 
 function isExpense(value: unknown): value is RentalExpense {

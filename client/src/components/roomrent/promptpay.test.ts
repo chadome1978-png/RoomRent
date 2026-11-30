@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createPromptPayPayload, isValidPromptPayId, normalizePromptPayId } from "./promptpay";
+import { createPromptPayPayload, isValidBankAccount, isValidPromptPayId, normalizeBankAccount, normalizePromptPayId } from "./promptpay";
 
 describe("PromptPay QR payload", () => {
   it("normalizes a mobile ID and validates supported lengths", () => {
@@ -11,7 +11,14 @@ describe("PromptPay QR payload", () => {
     expect(isValidPromptPayId("000000000")).toBe(false);
   });
 
-  it("embeds the rounded invoice amount in the PromptPay payload", () => {
+  it("creates an editable-amount payload when no amount is supplied", () => {
+    const payload = createPromptPayPayload("0-000-0000-00");
+    expect(payload).not.toContain("54075790.00");
+    expect(payload).toContain("5303764");
+    expect(payload).toMatch(/6304[0-9A-F]{4}$/);
+  });
+
+  it("can still create a fixed-amount payload for compatibility", () => {
     const payload = createPromptPayPayload("0-000-0000-00", 5790);
     expect(payload).toContain("54075790.00");
     expect(payload).toContain("5303764");
@@ -21,5 +28,11 @@ describe("PromptPay QR payload", () => {
   it("rejects invalid identifiers and non-positive amounts", () => {
     expect(() => createPromptPayPayload("123", 100)).toThrow("PromptPay ID");
     expect(() => createPromptPayPayload("0000000000", 0)).toThrow("มากกว่า 0");
+  });
+
+  it("accepts bank account numbers for manual transfer display only", () => {
+    expect(normalizeBankAccount("123-456-7890")).toBe("1234567890");
+    expect(isValidBankAccount("1234567890")).toBe(true);
+    expect(isValidBankAccount("12345")).toBe(false);
   });
 });

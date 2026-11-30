@@ -1,6 +1,8 @@
 import { Check, Copy, FileText, Pencil, Printer, QrCode, Settings2, Share2, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { PromptPayQr } from "./PromptPayQr";
+import { isValidPromptPayId } from "./promptpay";
+import { createInvoiceShareImage } from "./invoiceShare";
 import { formatMoney, formatPeriod, formatThaiDate, type PromptPaySettings, type RentalInvoice } from "./types";
 
 type Props = {
@@ -14,7 +16,7 @@ type Props = {
   busy?: boolean;
 };
 
-function invoiceMessage(invoice: RentalInvoice) {
+function invoiceMessage(invoice: RentalInvoice, settings?: PromptPaySettings) {
   const extras = (invoice.extras || []).map(item => `• ${item.label}: ${formatMoney(item.amount)}`).join("\n");
   return [
     `บิลค่าเช่าห้อง ${invoice.roomNumber} · รอบ ${formatPeriod(invoice.period)}`,
@@ -28,12 +30,18 @@ function invoiceMessage(invoice: RentalInvoice) {
     `ยอดรวม ${formatMoney(invoice.totalAmount)}`,
     `ครบกำหนด ${formatThaiDate(invoice.dueDate)}`,
     invoice.note ? `หมายเหตุ: ${invoice.note}` : "",
+    settings?.recipientName ? `ผู้รับเงิน: ${settings.recipientName}` : "",
+    settings?.id ? `PromptPay: ${settings.id}` : "",
+    settings?.bankAccount ? `เลขบัญชีธนาคาร: ${settings.bankAccount}` : "",
+    "QR PromptPay ไม่ล็อกยอดเงิน กรุณาตรวจสอบและกรอกยอดก่อนยืนยัน",
     "ขอบคุณค่ะ/ครับ",
   ].filter(Boolean).join("\n");
 }
 
 export function InvoicePreview({ invoice, onClose, onSetPaid, onDelete, onEdit, onConfigurePromptPay, promptPaySettings, busy }: Props) {
   const [copied, setCopied] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const [shareMessage, setShareMessage] = useState("");
   const [paymentDialogOpen, setPaymentDialogOpen] = useState(false);
   const [paymentInput, setPaymentInput] = useState(String(invoice.paidAmount ?? (invoice.status === "paid" ? invoice.totalAmount : invoice.totalAmount)));
   const totalExtras = (invoice.extras || []).reduce((sum, item) => sum + Number(item.amount), 0);
@@ -43,7 +51,7 @@ export function InvoicePreview({ invoice, onClose, onSetPaid, onDelete, onEdit, 
   const paymentBalance = Math.max(0, invoice.totalAmount - (Number.isFinite(enteredPayment) ? enteredPayment : 0));
 
   async function copyText() {
-    const text = invoiceMessage(invoice);
+    const text = invoiceMessage(invoice, promptPaySettings);
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -63,8 +71,40 @@ export function InvoicePreview({ invoice, onClose, onSetPaid, onDelete, onEdit, 
   }
 
   function shareLine() {
-    const lineUrl = `https://line.me/R/msg/text/?${encodeURIComponent(invoiceMessage(invoice))}`;
+    const lineUrl = `https://line.me/R/msg/text/?${encodeURIComponent(invoiceMessage(invoice, promptPaySettings))}`;
     window.open(lineUrl, "_blank", "noopener,noreferrer");
+  }
+
+  async function shareInvoiceImage() {
+    if (!promptPaySettings || !isValidPromptPayId(promptPaySettings.id)) {
+      setShareMessage("ต้องตั้งค่า PromptPay ID ที่ถูกต้องก่อนแชร์ภาพ QR");
+      return;
+    }
+    setSharing(true);
+    setShareMessage("");
+    try {
+      const image = await createInvoiceShareImage(invoice, promptPaySettings, outstandingAmount || invoice.totalAmount);
+      const file = new File([image], `roomrent-${invoice.roomNumber}-${invoice.period}.png`, { type: "image/png" });
+      const shareData = { files: [file], text: invoiceMessage(invoice, promptPaySettings), title: `บิลค่าเช่า ${invoice.roomNumber}` };
+      if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+        await navigator.share(shareData);
+        setShareMessage("เปิดหน้าต่างแชร์แล้ว เลือก LINE เพื่อส่งภาพ QR");
+      } else {
+        const url = URL.createObjectURL(image);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = file.name;
+        link.click();
+        URL.revokeObjectURL(url);
+        window.open(`https://line.me/R/msg/text/?${encodeURIComponent(invoiceMessage(invoice, promptPaySettings))}`, "_blank", "noopener,noreferrer");
+        setShareMessage("อุปกรณ์นี้ไม่รองรับการแนบภาพอัตโนมัติ จึงดาวน์โหลดภาพแล้วเปิด LINE ให้แนบภาพ");
+      }
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      setShareMessage(error instanceof Error ? error.message : "แชร์ภาพไม่สำเร็จ");
+    } finally {
+      setSharing(false);
+    }
   }
 
   return (
@@ -99,7 +139,7 @@ export function InvoicePreview({ invoice, onClose, onSetPaid, onDelete, onEdit, 
             {invoice.status !== "paid" ? (
               <section className="invoice-payment" aria-label="QR PromptPay สำหรับชำระบิล">
                 <div className="invoice-payment-heading">
-                  <div><span>ชำระผ่าน PromptPay</span><strong>{promptPaySettings?.recipientName ?? "ยังไม่ได้ตั้งค่าผู้รับเงิน"}</strong></div>
+                  <div><span>{promptPaySettings && !isValidPromptPayId(promptPaySettings.id) ? "โอนเข้าบัญชีธนาคาร" : "ชำระผ่าน PromptPay"}</span><strong>{promptPaySettings?.recipientName ?? "ยังไม่ได้ตั้งค่าผู้รับเงิน"}</strong></div>
                   <button className="text-button no-print" onClick={onConfigurePromptPay}><Settings2 size={14} />{promptPaySettings ? "แก้ไขข้อมูลรับเงิน" : "ตั้งค่า PromptPay"}</button>
                 </div>
                 {promptPaySettings
@@ -117,9 +157,11 @@ export function InvoicePreview({ invoice, onClose, onSetPaid, onDelete, onEdit, 
           {invoice.status === "unpaid" && !(invoice.paidAmount ?? 0) && <button className="button button-outline invoice-delete-button" disabled={busy} onClick={() => onDelete(invoice)}><Trash2 size={16} />ลบบิล</button>}
           <button className="button button-quiet" onClick={copyText}><Copy size={16} />{copied ? "คัดลอกแล้ว" : "คัดลอกข้อความ"}</button>
           <button className="button line-button" onClick={shareLine}><Share2 size={16} />ส่งทาง LINE</button>
+          <button className="button line-button" disabled={sharing} onClick={() => void shareInvoiceImage()}><Share2 size={16} />{sharing ? "กำลังเตรียมภาพ…" : "แชร์ภาพ QR ไป LINE"}</button>
           <button className="button button-outline print-button" onClick={() => window.print()}><Printer size={16} />พิมพ์ / บันทึก PDF</button>
           <button className={`button ${invoice.status === "paid" ? "button-quiet" : "button-primary"}`} disabled={busy} onClick={() => invoice.status === "paid" ? onSetPaid(invoice, 0) : setPaymentDialogOpen(true)}><Check size={16} />{invoice.status === "paid" ? "ยกเลิกชำระ" : "บันทึกการชำระเงิน"}</button>
         </footer>
+        {shareMessage && <p className="invoice-share-message" role="status">{shareMessage}</p>}
       </section>
       {paymentDialogOpen && <div className="dialog-scrim payment-scrim" role="presentation" onMouseDown={event => event.target === event.currentTarget && setPaymentDialogOpen(false)}>
         <section className="dialog-panel payment-record-dialog" role="dialog" aria-modal="true" aria-labelledby="payment-record-title">

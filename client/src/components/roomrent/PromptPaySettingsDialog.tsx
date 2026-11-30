@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { QrCode, X } from "lucide-react";
 import type { PromptPaySettings } from "./types";
-import { isValidPromptPayId, normalizePromptPayId } from "./promptpay";
+import { isValidBankAccount, isValidPromptPayId, normalizeBankAccount, normalizePromptPayId } from "./promptpay";
 import { getPromptPayStorageDisclosure } from "./storageCopy";
 
 type Props = {
@@ -14,15 +14,21 @@ type Props = {
 export function PromptPaySettingsDialog({ isSharedDataset, settings, onClose, onSave }: Props) {
   const storageDisclosure = getPromptPayStorageDisclosure(isSharedDataset);
   const [id, setId] = useState(settings?.id ?? "");
+  const [bankAccount, setBankAccount] = useState(settings?.bankAccount ?? "");
   const [recipientName, setRecipientName] = useState(settings?.recipientName ?? "");
   const [error, setError] = useState("");
 
   function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const normalizedId = normalizePromptPayId(id);
+    const normalizedBankAccount = normalizeBankAccount(bankAccount);
     const normalizedName = recipientName.trim();
-    if (!isValidPromptPayId(normalizedId)) {
-      setError("กรุณาตรวจสอบ ID: เบอร์มือถือ 10 หลักที่ขึ้นต้นด้วย 0, เลขบัตร/ผู้เสียภาษี 13 หลัก หรือ e-Wallet 15 หลัก");
+    if (!isValidPromptPayId(normalizedId) && !normalizedBankAccount) {
+      setError("กรุณาระบุ PromptPay ID หรือเลขที่บัญชีธนาคารอย่างน้อย 1 รายการ");
+      return;
+    }
+    if (normalizedBankAccount && !isValidBankAccount(normalizedBankAccount)) {
+      setError("เลขที่บัญชีธนาคารต้องเป็นตัวเลข 6–20 หลัก");
       return;
     }
     if (!normalizedName) {
@@ -33,7 +39,7 @@ export function PromptPaySettingsDialog({ isSharedDataset, settings, onClose, on
       setError("ชื่อผู้รับเงินต้องไม่เกิน 80 ตัวอักษร");
       return;
     }
-    onSave({ id: normalizedId, recipientName: normalizedName });
+    onSave({ id: normalizedId, recipientName: normalizedName, ...(normalizedBankAccount ? { bankAccount: normalizedBankAccount } : {}) });
   }
 
   return (
@@ -52,7 +58,7 @@ export function PromptPaySettingsDialog({ isSharedDataset, settings, onClose, on
             <span>{storageDisclosure.description}</span>
           </div>
           <label className="field">
-            <span>PromptPay ID *</span>
+            <span>PromptPay ID <small>(ถ้ามี)</small></span>
             <input
               type="tel"
               inputMode="numeric"
@@ -63,7 +69,20 @@ export function PromptPaySettingsDialog({ isSharedDataset, settings, onClose, on
               aria-invalid={Boolean(error)}
             />
           </label>
-          <p className="payment-settings-help">รองรับเบอร์มือถือ 10 หลักที่ขึ้นต้นด้วย 0, เลขบัตรประชาชนหรือเลขผู้เสียภาษี 13 หลัก และ e-Wallet 15 หลัก พิมพ์ขีดหรือเว้นวรรคได้</p>
+          <p className="payment-settings-help">ใช้สร้าง QR PromptPay: รองรับเบอร์มือถือ 10 หลักที่ขึ้นต้นด้วย 0, เลขบัตรประชาชน/ผู้เสียภาษี 13 หลัก หรือ e-Wallet 15 หลัก</p>
+          <label className="field">
+            <span>เลขที่บัญชีธนาคาร <small>(ถ้าต้องการให้แสดงบนบิล)</small></span>
+            <input
+              type="tel"
+              inputMode="numeric"
+              autoComplete="off"
+              value={bankAccount}
+              onChange={event => { setBankAccount(event.target.value); setError(""); }}
+              placeholder="กรอกเลขบัญชี 6–20 หลัก"
+              aria-invalid={Boolean(error)}
+            />
+          </label>
+          <p className="payment-settings-help">เลขบัญชีธนาคารทั่วไปใช้แสดงสำหรับโอนเงินเท่านั้น ไม่สามารถนำไปสร้าง PromptPay QR โดยตรงได้</p>
           <label className="field">
             <span>ชื่อผู้รับเงินที่ต้องการให้แสดงบนบิล *</span>
             <input
