@@ -23,7 +23,7 @@ export function PromptPaySettingsDialog({ isSharedDataset, settings, onClose, on
     const normalizedId = normalizePromptPayId(id);
     const normalizedBankAccount = normalizeBankAccount(bankAccount);
     const normalizedName = recipientName.trim();
-    if (!isValidPromptPayId(normalizedId) && !normalizedBankAccount) {
+    if (!isValidPromptPayId(normalizedId) && !isValidBankAccount(normalizedBankAccount)) {
       setError("กรุณาระบุ PromptPay ID หรือเลขที่บัญชีธนาคารอย่างน้อย 1 รายการ");
       return;
     }

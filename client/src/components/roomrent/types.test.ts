@@ -19,6 +19,25 @@ describe("utility rates in local database", () => {
   });
 });
 
+describe("PromptPay settings", () => {
+  const base = { version: 1, rooms: [], invoices: [], expenses: [] };
+
+  it("accepts a bank account without a PromptPay ID", () => {
+    const parsed = parseLocalDatabase({
+      ...base,
+      promptPay: { id: "", bankAccount: "1234567890", recipientName: "ผู้รับทดสอบ" },
+    });
+    expect(parsed?.promptPay).toEqual({ id: "", bankAccount: "1234567890", recipientName: "ผู้รับทดสอบ" });
+  });
+
+  it("rejects a bank-only setting with an invalid account number", () => {
+    expect(parseLocalDatabase({
+      ...base,
+      promptPay: { id: "", bankAccount: "12345", recipientName: "ผู้รับทดสอบ" },
+    })).toBeNull();
+  });
+});
+
 describe("invoice payment fields", () => {
   const invoice = {
     id: 1, roomId: 1, roomNumber: "SYN-01", tenantName: "ผู้เช่าทดสอบ", phone: "",

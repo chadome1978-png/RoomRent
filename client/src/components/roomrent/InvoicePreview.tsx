@@ -1,7 +1,7 @@
 import { Check, Copy, FileText, Pencil, Printer, QrCode, Settings2, Share2, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { PromptPayQr } from "./PromptPayQr";
-import { isValidPromptPayId } from "./promptpay";
+import { hasPaymentRecipient, isValidPromptPayId } from "./promptpay";
 import { createInvoiceShareImage } from "./invoiceShare";
 import { formatMoney, formatPeriod, formatThaiDate, type PromptPaySettings, type RentalInvoice } from "./types";
 
@@ -70,14 +70,9 @@ export function InvoicePreview({ invoice, onClose, onSetPaid, onDelete, onEdit, 
     }
   }
 
-  function shareLine() {
-    const lineUrl = `https://line.me/R/msg/text/?${encodeURIComponent(invoiceMessage(invoice, promptPaySettings))}`;
-    window.open(lineUrl, "_blank", "noopener,noreferrer");
-  }
-
-  async function shareInvoiceImage() {
-    if (!promptPaySettings || !isValidPromptPayId(promptPaySettings.id)) {
-      setShareMessage("ต้องตั้งค่า PromptPay ID ที่ถูกต้องก่อนแชร์ภาพ QR");
+  async function shareInvoiceToLine() {
+    if (!promptPaySettings || !hasPaymentRecipient(promptPaySettings)) {
+      setShareMessage("กรุณาตั้งค่า PromptPay ID หรือเลขที่บัญชีธนาคารก่อนแชร์ใบแจ้งหนี้");
       return;
     }
     setSharing(true);
@@ -88,7 +83,7 @@ export function InvoicePreview({ invoice, onClose, onSetPaid, onDelete, onEdit, 
       const shareData = { files: [file], text: invoiceMessage(invoice, promptPaySettings), title: `บิลค่าเช่า ${invoice.roomNumber}` };
       if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
         await navigator.share(shareData);
-        setShareMessage("เปิดหน้าต่างแชร์แล้ว เลือก LINE เพื่อส่งภาพ QR");
+        setShareMessage("เปิดหน้าต่างแชร์แล้ว เลือก LINE เพื่อส่งข้อความและภาพใบแจ้งหนี้");
       } else {
         const url = URL.createObjectURL(image);
         const link = document.createElement("a");
@@ -97,7 +92,7 @@ export function InvoicePreview({ invoice, onClose, onSetPaid, onDelete, onEdit, 
         link.click();
         URL.revokeObjectURL(url);
         window.open(`https://line.me/R/msg/text/?${encodeURIComponent(invoiceMessage(invoice, promptPaySettings))}`, "_blank", "noopener,noreferrer");
-        setShareMessage("อุปกรณ์นี้ไม่รองรับการแนบภาพอัตโนมัติ จึงดาวน์โหลดภาพแล้วเปิด LINE ให้แนบภาพ");
+        setShareMessage("ดาวน์โหลดภาพแล้ว เปิด LINE ให้แนบภาพพร้อมข้อความที่เตรียมไว้");
       }
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
@@ -156,8 +151,7 @@ export function InvoicePreview({ invoice, onClose, onSetPaid, onDelete, onEdit, 
           {invoice.status === "unpaid" && <button className="button button-outline" onClick={() => onEdit(invoice)}><Pencil size={16} />แก้ไขบิล</button>}
           {invoice.status === "unpaid" && !(invoice.paidAmount ?? 0) && <button className="button button-outline invoice-delete-button" disabled={busy} onClick={() => onDelete(invoice)}><Trash2 size={16} />ลบบิล</button>}
           <button className="button button-quiet" onClick={copyText}><Copy size={16} />{copied ? "คัดลอกแล้ว" : "คัดลอกข้อความ"}</button>
-          <button className="button line-button" onClick={shareLine}><Share2 size={16} />ส่งทาง LINE</button>
-          <button className="button line-button" disabled={sharing} onClick={() => void shareInvoiceImage()}><Share2 size={16} />{sharing ? "กำลังเตรียมภาพ…" : "แชร์ภาพ QR ไป LINE"}</button>
+          <button className="button line-button" disabled={sharing} onClick={() => void shareInvoiceToLine()}><Share2 size={16} />{sharing ? "กำลังเตรียมภาพ…" : "ส่งใบแจ้งหนี้ไป LINE"}</button>
           <button className="button button-outline print-button" onClick={() => window.print()}><Printer size={16} />พิมพ์ / บันทึก PDF</button>
           <button className={`button ${invoice.status === "paid" ? "button-quiet" : "button-primary"}`} disabled={busy} onClick={() => invoice.status === "paid" ? onSetPaid(invoice, 0) : setPaymentDialogOpen(true)}><Check size={16} />{invoice.status === "paid" ? "ยกเลิกชำระ" : "บันทึกการชำระเงิน"}</button>
         </footer>

@@ -12,6 +12,10 @@ export function isValidBankAccount(value: string) {
   return /^\d{6,20}$/.test(normalizeBankAccount(value));
 }
 
+export function hasPaymentRecipient(settings: { id: string; bankAccount?: string }) {
+  return isValidPromptPayId(settings.id) || isValidBankAccount(settings.bankAccount ?? "");
+}
+
 export function isValidPromptPayId(value: string) {
   const id = normalizePromptPayId(value);
   return (id.length === 10 && id.startsWith("0")) || id.length === 13 || id.length === 15;
