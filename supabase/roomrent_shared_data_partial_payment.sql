@@ -44,7 +44,7 @@ begin
       or (p_document -> 'promptPay' ? 'paymentQrImage'
         and (pg_catalog.jsonb_typeof(p_document -> 'promptPay' -> 'paymentQrImage') is distinct from 'string'
           or pg_catalog.length(p_document -> 'promptPay' ->> 'paymentQrImage') > 350000
-          or (p_document -> 'promptPay' ->> 'paymentQrImage') !~ '^data:image/(png|jpeg|webp);base64:[A-Za-z0-9+/=]+$')) then
+          or (p_document -> 'promptPay' ->> 'paymentQrImage') !~ '^data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$')) then
       return false;
     end if;
     v_promptpay_id := p_document -> 'promptPay' ->> 'id';
