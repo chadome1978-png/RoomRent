@@ -38,16 +38,21 @@ begin
   if p_document ? 'promptPay' then
     if pg_catalog.jsonb_typeof(p_document -> 'promptPay') is distinct from 'object' then return false; end if;
     if pg_catalog.jsonb_typeof(p_document -> 'promptPay' -> 'id') is distinct from 'string'
-      or pg_catalog.jsonb_typeof(p_document -> 'promptPay' -> 'recipientName') is distinct from 'string' then
+      or pg_catalog.jsonb_typeof(p_document -> 'promptPay' -> 'recipientName') is distinct from 'string'
+      or (p_document -> 'promptPay' ? 'bankAccount'
+        and pg_catalog.jsonb_typeof(p_document -> 'promptPay' -> 'bankAccount') is distinct from 'string') then
       return false;
     end if;
     v_promptpay_id := p_document -> 'promptPay' ->> 'id';
     v_recipient_name := p_document -> 'promptPay' ->> 'recipientName';
-    if v_promptpay_id is null
-      or v_promptpay_id !~ '^(0[0-9]{9}|[0-9]{13}|[0-9]{15})$'
-      or v_recipient_name is null
+    if v_recipient_name is null
       or pg_catalog.length(pg_catalog.btrim(v_recipient_name)) = 0
-      or pg_catalog.length(v_recipient_name) > 80 then
+      or pg_catalog.length(v_recipient_name) > 80
+      or (v_promptpay_id <> '' and v_promptpay_id !~ '^(0[0-9]{9}|[0-9]{13}|[0-9]{15})$')
+      or (v_promptpay_id = '' and (
+        not (p_document -> 'promptPay' ? 'bankAccount')
+        or (p_document -> 'promptPay' ->> 'bankAccount') !~ '^[0-9]{6,20}$'
+      )) then
       return false;
     end if;
   end if;
