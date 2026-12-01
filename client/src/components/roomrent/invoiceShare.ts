@@ -61,12 +61,15 @@ async function loadImage(dataUrl: string) {
 }
 
 export async function createInvoiceShareImage(invoice: RentalInvoice, settings: PromptPaySettings, amount: number) {
+  if (!settings.paymentQrImage) {
+    throw new Error("ไม่พบ QR จากธนาคาร กรุณาอัปโหลด QR ก่อนส่งใบแจ้งหนี้ไป LINE");
+  }
   const canvas = document.createElement("canvas");
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
   const context = canvas.getContext("2d");
   if (!context) throw new Error("อุปกรณ์ไม่รองรับการสร้างภาพสำหรับแชร์");
-  const qr = settings.paymentQrImage ? await loadImage(settings.paymentQrImage) : null;
+  const qr = await loadImage(settings.paymentQrImage);
   const paidAmount = Number(invoice.paidAmount ?? (invoice.status === "paid" ? invoice.totalAmount : 0));
   const balanceAmount = Math.max(0, Number(invoice.balanceAmount ?? invoice.totalAmount - paidAmount));
   const extras = (invoice.extras || []).reduce((sum, item) => sum + Number(item.amount), 0);
@@ -115,21 +118,19 @@ export async function createInvoiceShareImage(invoice: RentalInvoice, settings: 
 
   context.fillStyle = "#ffffff";
   roundRect(context, 48, 875, 984, 510, 26);
-  context.fillStyle = "#111816"; drawText(context, qr ? "สแกน QR เพื่อชำระเงิน" : "ข้อมูลการโอนเงิน", 82, 928, 28, 700);
-  if (qr) {
-    context.fillStyle = "#f1f7f3"; roundRect(context, 82, 956, 335, 335, 18);
-    const scale = Math.min(295 / qr.naturalWidth, 295 / qr.naturalHeight);
-    const qrWidth = qr.naturalWidth * scale;
-    const qrHeight = qr.naturalHeight * scale;
-    context.drawImage(qr, 102 + (295 - qrWidth) / 2, 976 + (295 - qrHeight) / 2, qrWidth, qrHeight);
-  }
-  const infoX = qr ? 480 : 82;
+  context.fillStyle = "#111816"; drawText(context, "สแกน QR เพื่อชำระเงิน", 82, 928, 28, 700);
+  context.fillStyle = "#f1f7f3"; roundRect(context, 82, 956, 335, 335, 18);
+  const scale = Math.min(295 / qr.naturalWidth, 295 / qr.naturalHeight);
+  const qrWidth = qr.naturalWidth * scale;
+  const qrHeight = qr.naturalHeight * scale;
+  context.drawImage(qr, 102 + (295 - qrWidth) / 2, 976 + (295 - qrHeight) / 2, qrWidth, qrHeight);
+  const infoX = 480;
   context.fillStyle = "#263a31"; drawText(context, "ผู้รับเงิน", infoX, 1015, 19, 600);
   drawText(context, settings.recipientName, infoX, 1055, 25, 700);
   context.fillStyle = "#52645a"; drawText(context, "เลขที่บัญชีธนาคาร", infoX, 1120, 19, 600);
   context.fillStyle = "#111816"; drawText(context, settings.bankAccount ?? "ไม่ระบุ", infoX, 1160, 25, 700);
   context.fillStyle = "#0f513e"; drawText(context, `ยอดที่ต้องชำระ ${formatMoney(amount)}`, infoX, 1230, 27, 700);
-  context.fillStyle = "#68766e"; wrapText(context, qr ? "สแกนแล้วตรวจสอบชื่อผู้รับและยอดเงินก่อนยืนยัน" : "กรุณาตรวจสอบชื่อผู้รับและยอดเงินก่อนยืนยัน", infoX, 1272, qr ? 470 : 850, 28);
+  context.fillStyle = "#68766e"; wrapText(context, "สแกนแล้วตรวจสอบชื่อผู้รับและยอดเงินก่อนยืนยัน", infoX, 1272, 470, 28);
 
   context.fillStyle = "#68766e";
   drawText(context, "สร้างจาก RoomRent · กรุณาเก็บหลักฐานการโอนเงิน", 64, 1495, 18);
