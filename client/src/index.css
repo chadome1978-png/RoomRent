@@ -618,6 +618,10 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   .promptpay-qr-details > small { color: #68766e; font-size: 9px; }
   .promptpay-qr-details > .promptpay-qr-hint { color: #65776d; line-height: 1.5; }
   .promptpay-bank-transfer { display: grid; gap: 5px; margin-top: 10px; padding: 13px; border: 1px solid #d9e4dc; border-radius: 10px; background: #f7faf8; color: #263a31; }
+  .promptpay-bank-transfer.has-bank-qr { grid-template-columns: minmax(112px, 150px) minmax(0, 1fr); align-items: center; gap: 13px; }
+  .bank-payment-qr { aspect-ratio: 1; background: #fff; border: 1px solid #dce7df; border-radius: 8px; display: grid; overflow: hidden; place-items: center; padding: 5px; }
+  .bank-payment-qr img { display: block; height: 100%; image-rendering: pixelated; object-fit: contain; width: 100%; }
+  .bank-payment-details { display: grid; gap: 5px; min-width: 0; }
   .promptpay-bank-transfer strong { color: #0f513e; font-size: 15px; }
   .promptpay-bank-transfer > span:not(.promptpay-qr-label) { font-size: 12px; overflow-wrap: anywhere; }
   .promptpay-bank-transfer small { color: #68766e; font-size: 9px; line-height: 1.55; }
@@ -658,6 +662,10 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   .payment-settings-notice strong { color: #b9e0c5; font-size: 12px; }
   .payment-settings-notice span, .payment-settings-help { color: #aab8ae; font-size: 11px; line-height: 1.65; }
   .payment-settings-help { margin: -5px 0 0; }
+  .payment-qr-upload-help { background: #fff8e9; border: 1px solid #f2e7cd; border-radius: 7px; color: #89651f; font-size: 10px; line-height: 1.6; padding: 8px 10px; }
+  .payment-qr-upload-preview { align-items: center; background: #f7faf8; border: 1px solid #e0e8e2; border-radius: 9px; display: flex; gap: 10px; padding: 8px; }
+  .payment-qr-upload-preview img { background: #fff; border: 1px solid #e1e7e3; border-radius: 6px; height: 86px; object-fit: contain; padding: 3px; width: 86px; }
+  .payment-qr-upload-preview .text-button { margin-left: auto; }
   .data-tools-body { max-height: min(68dvh, 520px); overflow-y: auto; }
 }
 
@@ -672,6 +680,10 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   .promptpay-qr-details > strong { font-size: 17px; }
   .promptpay-qr-details > span:not(.promptpay-qr-label) { font-size: 10px; }
   .promptpay-qr-details > small { font-size: 8px; }
+  .promptpay-bank-transfer.has-bank-qr { grid-template-columns: minmax(92px, 112px) minmax(0, 1fr); gap: 9px; padding: 9px; }
+  .promptpay-bank-transfer strong { font-size: 13px; }
+  .promptpay-bank-transfer > span:not(.promptpay-qr-label) { font-size: 10px; }
+  .promptpay-bank-transfer small { font-size: 8px; }
   .payment-settings-dialog .dialog-form { max-height: calc(88dvh - 65px); }
 }
 
@@ -679,6 +691,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   .promptpay-qr-block { grid-template-columns: minmax(102px, 112px) minmax(0, 1fr); gap: 8px; padding: 8px; }
   .promptpay-qr-details > strong { font-size: 15px; }
   .promptpay-qr-details > span:not(.promptpay-qr-label) { font-size: 9px; }
+  .promptpay-bank-transfer.has-bank-qr { grid-template-columns: 88px minmax(0, 1fr); gap: 7px; padding: 7px; }
+  .promptpay-bank-transfer strong { font-size: 12px; }
+  .promptpay-bank-transfer > span:not(.promptpay-qr-label) { font-size: 9px; }
 }
 
 @media print {

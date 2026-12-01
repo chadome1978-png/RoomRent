@@ -36,6 +36,21 @@ describe("PromptPay settings", () => {
       promptPay: { id: "", bankAccount: "12345", recipientName: "ผู้รับทดสอบ" },
     })).toBeNull();
   });
+
+  it("accepts a synthetic bank QR data URL and keeps it unchanged", () => {
+    const qr = "data:image/png;base64,UE5HLVNZTlRIRVRJQy1RUi0wMQ==";
+    const parsed = parseLocalDatabase({
+      ...base,
+      promptPay: { id: "", bankAccount: "1234567890", recipientName: "ผู้รับทดสอบ", paymentQrImage: qr },
+    });
+    expect(parsed?.promptPay?.paymentQrImage).toBe(qr);
+  });
+
+  it("rejects non-image or oversized QR data URLs", () => {
+    const common = { id: "", bankAccount: "1234567890", recipientName: "ผู้รับทดสอบ" };
+    expect(parseLocalDatabase({ ...base, promptPay: { ...common, paymentQrImage: "data:text/plain;base64,VEVTVA==" } })).toBeNull();
+    expect(parseLocalDatabase({ ...base, promptPay: { ...common, paymentQrImage: `data:image/png;base64,${"A".repeat(350_000)}` } })).toBeNull();
+  });
 });
 
 describe("invoice payment fields", () => {

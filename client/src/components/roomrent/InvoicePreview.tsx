@@ -79,6 +79,10 @@ export function InvoicePreview({ invoice, onClose, onSetPaid, onDelete, onEdit, 
       setShareMessage("กรุณาตั้งค่าเลขที่บัญชีธนาคารก่อนแชร์ใบแจ้งหนี้");
       return;
     }
+    if (!promptPaySettings.paymentQrImage) {
+      setShareMessage("กรุณาอัปโหลด QR จากธนาคารในตั้งค่าบัญชีก่อนแชร์ภาพไป LINE (ระบบไม่สร้าง QR จากเลขบัญชี)");
+      return;
+    }
     setSharing(true);
     setShareMessage("");
     try {

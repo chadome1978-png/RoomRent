@@ -50,6 +50,8 @@ export type PromptPaySettings = {
   recipientName: string;
   /** Bank account used for manual transfer display on invoices and LINE shares. */
   bankAccount?: string;
+  /** Bank-generated QR image, stored as a compressed data URL for invoice/LINE sharing. */
+  paymentQrImage?: string;
 };
 
 export type ExpenseCategory = "maintenance" | "utilities" | "cleaning" | "staff" | "supplies" | "tax" | "other";
@@ -166,9 +168,12 @@ function isPromptPaySettings(value: unknown): value is PromptPaySettings {
   if (!isRecord(value) || typeof value.id !== "string" || typeof value.recipientName !== "string") return false;
   const id = value.id.replace(/\D/g, "");
   const bankAccount = value.bankAccount === undefined ? "" : value.bankAccount;
+  const paymentQrImage = value.paymentQrImage === undefined ? "" : value.paymentQrImage;
   const validId = value.id === id && (id === "" || ((id.length === 10 && id.startsWith("0")) || id.length === 13 || id.length === 15));
   const validBankAccount = typeof bankAccount === "string" && (bankAccount === "" || (/^\d{6,20}$/.test(bankAccount)));
-  return validId && validBankAccount && (id.length > 0 || bankAccount.length > 0) && value.recipientName.trim().length > 0 && value.recipientName.length <= 80;
+  const validPaymentQrImage = typeof paymentQrImage === "string"
+    && (paymentQrImage === "" || (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(paymentQrImage) && paymentQrImage.length <= 350_000));
+  return validId && validBankAccount && validPaymentQrImage && (id.length > 0 || bankAccount.length > 0) && value.recipientName.trim().length > 0 && value.recipientName.length <= 80;
 }
 
 function isExpense(value: unknown): value is RentalExpense {
