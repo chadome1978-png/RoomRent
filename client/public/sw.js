@@ -1,4 +1,4 @@
-const CACHE_NAME = "roomrent-pwa-v20";
+const CACHE_NAME = "roomrent-pwa-v21";
 const APP_ROOT = new URL("./", self.registration.scope).href;
 const APP_ROOT_URL = new URL(APP_ROOT);
 const REQUIRED_FILES = [

@@ -18,16 +18,21 @@ type Props = {
 
 function invoiceMessage(invoice: RentalInvoice, settings?: PromptPaySettings) {
   const extras = (invoice.extras || []).map(item => `• ${item.label}: ${formatMoney(item.amount)}`).join("\n");
+  const paidAmount = Number(invoice.paidAmount ?? (invoice.status === "paid" ? invoice.totalAmount : 0));
+  const balanceAmount = Math.max(0, Number(invoice.balanceAmount ?? invoice.totalAmount - paidAmount));
   return [
-    `บิลค่าเช่าห้อง ${invoice.roomNumber} · รอบ ${formatPeriod(invoice.period)}`,
+    `บิลค่าเช่าห้อง ห้อง ${invoice.roomNumber} · รอบ ${formatPeriod(invoice.period)}`,
     `ผู้เช่า: ${invoice.tenantName}`,
     "",
-    `ค่าเช่า ${formatMoney(invoice.rentAmount)}`,
-    `ค่าน้ำ ${Number(invoice.waterUnits).toLocaleString("th-TH")} หน่วย × ${formatMoney(invoice.waterRate)} = ${formatMoney(invoice.waterAmount)}`,
-    `ค่าไฟ ${Number(invoice.electricUnits).toLocaleString("th-TH")} หน่วย × ${formatMoney(invoice.electricRate)} = ${formatMoney(invoice.electricAmount)}`,
+    "รายละเอียดค่าใช้จ่าย",
+    `ค่าเช่าห้อง: ${formatMoney(invoice.rentAmount)}`,
+    `ค่าน้ำ: ${Number(invoice.waterUnits).toLocaleString("th-TH")} หน่วย × ${formatMoney(invoice.waterRate)} = ${formatMoney(invoice.waterAmount)}`,
+    `ค่าไฟ: ${Number(invoice.electricUnits).toLocaleString("th-TH")} หน่วย × ${formatMoney(invoice.electricRate)} = ${formatMoney(invoice.electricAmount)}`,
     extras,
     "",
-    `ยอดรวม ${formatMoney(invoice.totalAmount)}`,
+    `ยอดรวมทั้งสิ้น: ${formatMoney(invoice.totalAmount)}`,
+    `ชำระแล้ว: ${formatMoney(paidAmount)}`,
+    `ยอดค้างชำระ: ${formatMoney(balanceAmount)}`,
     `ครบกำหนด ${formatThaiDate(invoice.dueDate)}`,
     invoice.note ? `หมายเหตุ: ${invoice.note}` : "",
     settings?.recipientName ? `ผู้รับเงิน: ${settings.recipientName}` : "",
