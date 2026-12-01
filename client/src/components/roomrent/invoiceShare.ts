@@ -3,6 +3,31 @@ import { formatMoney, type PromptPaySettings, type RentalInvoice } from "./types
 const WIDTH = 1080;
 const HEIGHT = 1560;
 
+export function canShareInvoiceFile(file: File) {
+  if (typeof navigator === "undefined" || typeof navigator.share !== "function") return false;
+  try {
+    return typeof navigator.canShare !== "function" || navigator.canShare({ files: [file] });
+  } catch {
+    // Some Android WebViews expose canShare but throw for image files.
+    return false;
+  }
+}
+
+export function getLineShareUrl(text: string) {
+  return `https://line.me/R/msg/text/?${encodeURIComponent(text)}`;
+}
+
+export function downloadInvoiceImage(blob: Blob, fileName: string) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  link.rel = "noopener";
+  link.click();
+  // Keep the object URL alive briefly so Android's download manager can read it.
+  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
 function drawText(context: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, weight = 400) {
   context.font = `${weight} ${size}px Arial, "Noto Sans Thai", sans-serif`;
   context.fillText(text, x, y);

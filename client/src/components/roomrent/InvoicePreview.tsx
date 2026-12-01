@@ -1,8 +1,8 @@
-import { Check, Copy, FileText, Pencil, Printer, QrCode, Settings2, Share2, Trash2, X } from "lucide-react";
+import { Check, Copy, Download, ExternalLink, FileText, Pencil, Printer, QrCode, Settings2, Share2, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { PromptPayQr } from "./PromptPayQr";
 import { hasPaymentRecipient } from "./promptpay";
-import { createInvoiceShareImage } from "./invoiceShare";
+import { canShareInvoiceFile, createInvoiceShareImage, downloadInvoiceImage, getLineShareUrl } from "./invoiceShare";
 import { formatMoney, formatPeriod, formatThaiDate, type PromptPaySettings, type RentalInvoice } from "./types";
 
 type Props = {
@@ -46,6 +46,7 @@ export function InvoicePreview({ invoice, onClose, onSetPaid, onDelete, onEdit, 
   const [copied, setCopied] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [shareMessage, setShareMessage] = useState("");
+  const [fallbackShare, setFallbackShare] = useState<{ image: Blob; fileName: string; text: string }>();
   const [paymentDialogOpen, setPaymentDialogOpen] = useState(false);
   const [paymentInput, setPaymentInput] = useState(String(invoice.paidAmount ?? (invoice.status === "paid" ? invoice.totalAmount : invoice.totalAmount)));
   const totalExtras = (invoice.extras || []).reduce((sum, item) => sum + Number(item.amount), 0);
@@ -85,26 +86,29 @@ export function InvoicePreview({ invoice, onClose, onSetPaid, onDelete, onEdit, 
     }
     setSharing(true);
     setShareMessage("");
+    setFallbackShare(undefined);
+    let shareArtifact: { image: Blob; fileName: string; text: string } | undefined;
     try {
       const image = await createInvoiceShareImage(invoice, promptPaySettings, outstandingAmount || invoice.totalAmount);
-      const file = new File([image], `roomrent-${invoice.roomNumber}-${invoice.period}.png`, { type: "image/png" });
-      const shareData = { files: [file], text: invoiceMessage(invoice, promptPaySettings), title: `บิลค่าเช่า ${invoice.roomNumber}` };
-      if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
-        await navigator.share(shareData);
+      const fileName = `roomrent-${invoice.roomNumber}-${invoice.period}.png`;
+      const text = invoiceMessage(invoice, promptPaySettings);
+      shareArtifact = { image, fileName, text };
+      const file = new File([image], fileName, { type: "image/png" });
+      if (canShareInvoiceFile(file)) {
+        await navigator.share({ files: [file], text, title: `บิลค่าเช่า ${invoice.roomNumber}` });
         setShareMessage("เปิดหน้าต่างแชร์แล้ว เลือก LINE เพื่อส่งข้อความและภาพใบแจ้งหนี้");
       } else {
-        const url = URL.createObjectURL(image);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = file.name;
-        link.click();
-        URL.revokeObjectURL(url);
-        window.open(`https://line.me/R/msg/text/?${encodeURIComponent(invoiceMessage(invoice, promptPaySettings))}`, "_blank", "noopener,noreferrer");
-        setShareMessage("ดาวน์โหลดภาพแล้ว เปิด LINE ให้แนบภาพพร้อมข้อความที่เตรียมไว้");
+        setFallbackShare({ image, fileName, text });
+        setShareMessage("อุปกรณ์นี้ไม่รองรับการแชร์ไฟล์อัตโนมัติ กรุณาดาวน์โหลดภาพ แล้วเปิด LINE เพื่อแนบภาพและตรวจข้อความก่อนส่ง");
       }
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
-      setShareMessage(error instanceof Error ? error.message : "แชร์ภาพไม่สำเร็จ");
+      if (shareArtifact) {
+        setFallbackShare(shareArtifact);
+        setShareMessage("Android ไม่อนุญาตแชร์ไฟล์อัตโนมัติ กรุณาดาวน์โหลดภาพ แล้วเปิด LINE เพื่อแนบภาพด้วยตนเอง");
+      } else {
+        setShareMessage(error instanceof Error ? error.message : "แชร์ภาพไม่สำเร็จ");
+      }
     } finally {
       setSharing(false);
     }
@@ -164,6 +168,11 @@ export function InvoicePreview({ invoice, onClose, onSetPaid, onDelete, onEdit, 
           <button className={`button ${invoice.status === "paid" ? "button-quiet" : "button-primary"}`} disabled={busy} onClick={() => invoice.status === "paid" ? onSetPaid(invoice, 0) : setPaymentDialogOpen(true)}><Check size={16} />{invoice.status === "paid" ? "ยกเลิกชำระ" : "บันทึกการชำระเงิน"}</button>
         </footer>
         {shareMessage && <p className="invoice-share-message" role="status">{shareMessage}</p>}
+        {fallbackShare && <div className="invoice-share-fallback no-print" aria-label="ตัวเลือกแชร์สำรอง">
+          <button className="button button-outline" onClick={() => downloadInvoiceImage(fallbackShare.image, fallbackShare.fileName)}><Download size={15} />ดาวน์โหลดภาพใบแจ้งหนี้</button>
+          <button className="button line-button" onClick={() => window.open(getLineShareUrl(fallbackShare.text), "_blank", "noopener,noreferrer")}><ExternalLink size={15} />เปิด LINE พร้อมข้อความ</button>
+          <small>หลังดาวน์โหลด ให้เลือกแนบภาพจากโฟลเดอร์ Downloads ในห้องแชต LINE</small>
+        </div>}
       </section>
       {paymentDialogOpen && <div className="dialog-scrim payment-scrim" role="presentation" onMouseDown={event => event.target === event.currentTarget && setPaymentDialogOpen(false)}>
         <section className="dialog-panel payment-record-dialog" role="dialog" aria-modal="true" aria-labelledby="payment-record-title">
