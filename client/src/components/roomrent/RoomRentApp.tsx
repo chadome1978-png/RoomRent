@@ -16,10 +16,10 @@ import {
   FilePlus2,
   FileText,
   Home,
+  Landmark,
   LayoutDashboard,
   MoreHorizontal,
   Plus,
-  QrCode,
   Search,
   ShieldAlert,
   SlidersHorizontal,
@@ -419,7 +419,7 @@ export function RoomRentApp() {
   async function savePromptPaySettings(settings: PromptPaySettings) {
     if (!await updateData(current => ({ ...current, promptPay: settings }))) return;
     setPromptPaySettingsOpen(false);
-    toast.success(isSupabaseRoomsConfigured ? "บันทึกการตั้งค่า PromptPay ใน Cloud แล้ว" : "บันทึกข้อมูล PromptPay ในอุปกรณ์นี้แล้ว");
+    toast.success(isSupabaseRoomsConfigured ? "บันทึกบัญชีธนาคารใน Cloud แล้ว" : "บันทึกบัญชีธนาคารในอุปกรณ์นี้แล้ว");
   }
 
   async function saveUtilityRates(nextRates: UtilityRates) {
@@ -529,7 +529,7 @@ export function RoomRentApp() {
       const imported = parseLocalDatabase(JSON.parse(await file.text()));
       if (!imported) throw new Error("รูปแบบไฟล์ไม่ถูกต้องหรือไม่ใช่ไฟล์สำรอง RoomRent");
       if (isSupabaseRoomsConfigured && !cloudReady) throw new Error("ข้อมูล shared Cloud ยังโหลดไม่พร้อม กรุณาโหลดใหม่ก่อนกู้คืนไฟล์");
-      const details = `${imported.rooms.length} ห้อง, ${imported.invoices.length} บิล และ ${imported.expenses.length} รายจ่าย${imported.promptPay ? " พร้อมการตั้งค่า PromptPay" : ""}`;
+      const details = `${imported.rooms.length} ห้อง, ${imported.invoices.length} บิล และ ${imported.expenses.length} รายจ่าย${imported.promptPay ? " พร้อมข้อมูลบัญชีธนาคาร" : ""}`;
       const destination = isSupabaseRoomsConfigured
         ? "ข้อมูลจะถูกรวมใน shared dataset สาธารณะ ผู้เข้าถึงแอปหรือ Supabase API ทุกคนอ่าน เพิ่ม แก้ไข ลบ หรือแทนที่/ล้างข้อมูลทั้งชุดได้"
         : "ข้อมูลจะถูกรวมในอุปกรณ์นี้";
@@ -559,12 +559,12 @@ export function RoomRentApp() {
           <button className={`nav-item${view === "rates" ? " is-active" : ""}`} onClick={() => setView("rates")}><Icon><SlidersHorizontal size={18} /></Icon><span>มาสเตอร์ค่าน้ำ–ไฟ</span></button>
         </nav>
         <div className="sidebar-lower">
-          <div className="sidebar-tip"><div className="tip-icon"><CircleHelp size={16} /></div><strong>{isSupabaseRoomsConfigured ? "ข้อมูลร่วมสาธารณะ" : "จัดเก็บในอุปกรณ์นี้"}</strong><span>{isSupabaseRoomsConfigured ? "ทุกคนที่เข้าถึงแอป/API อ่าน เพิ่ม แก้ไข ลบ หรือแทนที่ชุดข้อมูลได้" : "ข้อมูลอยู่ในอุปกรณ์นี้ · สำรองไฟล์ไว้เป็นประจำ"}</span><button className="local-backup-link" onClick={() => setDataToolsOpen(true)}><Download size={14} />สำรอง / กู้คืนข้อมูล</button><button className="local-backup-link" onClick={() => setPromptPaySettingsOpen(true)}><QrCode size={14} />ตั้งค่า QR PromptPay</button></div>
+          <div className="sidebar-tip"><div className="tip-icon"><CircleHelp size={16} /></div><strong>{isSupabaseRoomsConfigured ? "ข้อมูลร่วมสาธารณะ" : "จัดเก็บในอุปกรณ์นี้"}</strong><span>{isSupabaseRoomsConfigured ? "ทุกคนที่เข้าถึงแอป/API อ่าน เพิ่ม แก้ไข ลบ หรือแทนที่ชุดข้อมูลได้" : "ข้อมูลอยู่ในอุปกรณ์นี้ · สำรองไฟล์ไว้เป็นประจำ"}</span><button className="local-backup-link" onClick={() => setDataToolsOpen(true)}><Download size={14} />สำรอง / กู้คืนข้อมูล</button><button className="local-backup-link" onClick={() => setPromptPaySettingsOpen(true)}><Landmark size={14} />ตั้งค่าบัญชีธนาคาร</button></div>
           <div className="account-row"><div className="avatar"><Database size={17} /></div><div className="account-info"><strong>{isSupabaseRoomsConfigured ? "Shared dataset" : "ข้อมูลในอุปกรณ์"}</strong><span>{rooms.length} ห้อง · {invoices.length} บิล · {expenses.length} รายจ่าย</span></div></div>
         </div>
       </aside>
 
-      <div className="mobile-topbar"><RoomRentMark /><div className="mobile-top-actions"><span className="local-device-badge"><Database size={14} />{isSupabaseRoomsConfigured ? "Supabase" : "ในเครื่อง"}</span><button className="icon-button" aria-label="ตั้งค่า QR PromptPay" title="ตั้งค่า QR PromptPay" onClick={() => setPromptPaySettingsOpen(true)}><QrCode size={17} /></button><button className="icon-button" aria-label="สำรองหรือกู้คืนข้อมูล" onClick={() => setDataToolsOpen(true)}><Download size={17} /></button></div></div>
+      <div className="mobile-topbar"><RoomRentMark /><div className="mobile-top-actions"><span className="local-device-badge"><Database size={14} />{isSupabaseRoomsConfigured ? "Supabase" : "ในเครื่อง"}</span><button className="icon-button" aria-label="ตั้งค่าบัญชีธนาคาร" title="ตั้งค่าบัญชีธนาคาร" onClick={() => setPromptPaySettingsOpen(true)}><Landmark size={17} /></button><button className="icon-button" aria-label="สำรองหรือกู้คืนข้อมูล" onClick={() => setDataToolsOpen(true)}><Download size={17} /></button></div></div>
       <main className="main-area">
         <header className="page-header">
           <div className="page-title-wrap"><span className="eyebrow">ศูนย์จัดการห้องเช่า · {isSupabaseRoomsConfigured ? "shared dataset สาธารณะ" : "ข้อมูลในอุปกรณ์นี้"}</span><h1>{view === "overview" ? "ภาพรวม" : view === "rooms" ? "ห้องพักทั้งหมด" : view === "finance" ? "รายรับ-รายจ่าย" : view === "rates" ? "มาสเตอร์ค่าน้ำ–ค่าไฟ" : "บิลค่าเช่า"}</h1></div>
@@ -575,7 +575,7 @@ export function RoomRentApp() {
         </header>
 
         <div className="page-content">
-          {isSupabaseRoomsConfigured && <section className="public-data-warning" role="alert"><div><strong>ข้อมูลชุดนี้เปิดสาธารณะ</strong><span>ผู้ที่เข้าถึงแอปหรือ Supabase API ได้ อ่าน เพิ่ม แก้ไข ลบ หรือแทนที่ข้อมูลห้อง ผู้เช่า เบอร์ติดต่อ บิล สถานะชำระ รายจ่าย และ PromptPay ได้ รวมถึงอาจล้างข้อมูลทั้งชุดผ่าน RPC; revision ช่วยตรวจการแก้ไขชนกัน แต่ไม่ป้องกันการลบโดยผู้ไม่หวังดี อย่าบันทึกข้อมูลที่ไม่ประสงค์เปิดเผย</span></div><ShieldAlert size={20} aria-hidden="true" /></section>}
+          {isSupabaseRoomsConfigured && <section className="public-data-warning" role="alert"><div><strong>ข้อมูลชุดนี้เปิดสาธารณะ</strong><span>ผู้ที่เข้าถึงแอปหรือ Supabase API ได้ อ่าน เพิ่ม แก้ไข ลบ หรือแทนที่ข้อมูลห้อง ผู้เช่า เบอร์ติดต่อ บิล สถานะชำระ รายจ่าย และข้อมูลบัญชีธนาคารได้ รวมถึงอาจล้างข้อมูลทั้งชุดผ่าน RPC; revision ช่วยตรวจการแก้ไขชนกัน แต่ไม่ป้องกันการลบโดยผู้ไม่หวังดี อย่าบันทึกข้อมูลที่ไม่ประสงค์เปิดเผย</span></div><ShieldAlert size={20} aria-hidden="true" /></section>}
           {isSupabaseRoomsConfigured && supabaseLoading && <div className="inline-warning" role="status">กำลังโหลด shared dataset จาก Supabase…</div>}
           {isSupabaseRoomsConfigured && supabaseError && <div className="inline-warning public-load-error" role="alert"><span>{supabaseError}</span><button className="button button-quiet" onClick={() => void reloadSharedData()} disabled={supabaseLoading}>โหลดข้อมูลใหม่</button></div>}
           {!isSupabaseRoomsConfigured && <div className="local-storage-strip"><Database size={15} /><span>ข้อมูลเก็บในอุปกรณ์นี้ · ส่งออกไฟล์สำรองเพื่อป้องกันข้อมูลสูญหาย</span><button onClick={() => setDataToolsOpen(true)}>สำรองข้อมูล</button></div>}
@@ -649,10 +649,10 @@ export function RoomRentApp() {
             </header>
             <div className="data-tools-body">
               <div className="data-local-summary"><Database size={19} /><div><strong>{isSupabaseRoomsConfigured ? "ข้อมูลร่วมบน Supabase" : "ข้อมูลในอุปกรณ์นี้"}</strong><span>{rooms.length} ห้อง · {invoices.length} บิล · {expenses.length} รายจ่าย</span></div></div>
-              <p>{isSupabaseRoomsConfigured ? "ข้อมูล shared รวมชื่อ/เบอร์ผู้เช่า บิล PromptPay และรายจ่าย; ผู้เข้าถึงแอปหรือ API ทุกคนอ่าน เพิ่ม แก้ไข ลบ หรือแทนที่/ล้างข้อมูลทั้งชุดได้ เก็บ backup ไว้ปลอดภัย; การนำเข้าจะขอความยินยอมก่อนเขียน" : "ไฟล์สำรองอาจมีข้อมูลผู้เช่าและ PromptPay ID เก็บไฟล์ไว้ในที่ปลอดภัย; การกู้คืนจะรวมรายการและตรวจความขัดแย้งก่อนบันทึก"}</p>
+              <p>{isSupabaseRoomsConfigured ? "ข้อมูล shared รวมชื่อ/เบอร์ผู้เช่า บิล ข้อมูลบัญชีธนาคาร และรายจ่าย; ผู้เข้าถึงแอปหรือ API ทุกคนอ่าน เพิ่ม แก้ไข ลบ หรือแทนที่/ล้างข้อมูลทั้งชุดได้ เก็บ backup ไว้ปลอดภัย; การนำเข้าจะขอความยินยอมก่อนเขียน" : "ไฟล์สำรองอาจมีข้อมูลผู้เช่าและเลขบัญชีธนาคาร เก็บไฟล์ไว้ในที่ปลอดภัย; การกู้คืนจะรวมรายการและตรวจความขัดแย้งก่อนบันทึก"}</p>
               {isSupabaseRoomsConfigured && hasLocalBackupData && (
                 <>
-                  <div className="data-local-summary"><Database size={19} /><div><strong>ข้อมูลเดิมในอุปกรณ์นี้</strong><span>{localBackupInfo.rooms} ห้อง · {localBackupInfo.invoices} บิล · {localBackupInfo.expenses} รายจ่าย{localBackupInfo.promptPayConfigured ? " · ตั้งค่า PromptPay แล้ว" : ""}</span></div></div>
+                  <div className="data-local-summary"><Database size={19} /><div><strong>ข้อมูลเดิมในอุปกรณ์นี้</strong><span>{localBackupInfo.rooms} ห้อง · {localBackupInfo.invoices} บิล · {localBackupInfo.expenses} รายจ่าย{localBackupInfo.promptPayConfigured ? " · ตั้งค่าบัญชีธนาคารแล้ว" : ""}</span></div></div>
                   <button className="button button-outline data-tool-button" onClick={exportLocalBackup}><Download size={17} />ส่งออกข้อมูลเดิมในอุปกรณ์ (.json)</button>
                   <label className={`backup-confirmation${localBackupExported ? " is-ready" : ""}`}>
                     <input type="checkbox" checked={localBackupConfirmed} disabled={!localBackupExported} onChange={event => setLocalBackupConfirmed(event.target.checked)} />
@@ -660,7 +660,7 @@ export function RoomRentApp() {
                   </label>
                 </>
               )}
-              <button className="button button-outline data-tool-button" onClick={() => { setDataToolsOpen(false); setPromptPaySettingsOpen(true); }}><QrCode size={17} />ตั้งค่า PromptPay QR</button>
+              <button className="button button-outline data-tool-button" onClick={() => { setDataToolsOpen(false); setPromptPaySettingsOpen(true); }}><Landmark size={17} />ตั้งค่าบัญชีธนาคาร</button>
               <button className="button button-primary data-tool-button" onClick={exportBackup}><Download size={17} />ส่งออกไฟล์สำรอง (.json)</button>
               <button className="button button-outline data-tool-button" onClick={() => backupInput.current?.click()} disabled={isSupabaseRoomsConfigured && (!cloudReady || (hasLocalBackupData && (!localBackupExported || !localBackupConfirmed)))}><Upload size={17} />นำเข้า / กู้คืนจากไฟล์สำรอง</button>
               <input ref={backupInput} className="visually-hidden" type="file" accept="application/json,.json" onChange={event => void importBackup(event)} />

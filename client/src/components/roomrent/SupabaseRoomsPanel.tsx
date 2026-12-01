@@ -76,7 +76,7 @@ export function SupabaseRoomsPanel({ configured, loading, email, roomCount, loca
   return (
     <section className="supabase-rooms-panel supabase-login-panel" aria-labelledby="supabase-room-title">
       <div className="supabase-panel-icon"><Cloud size={19} /></div>
-      <div className="supabase-panel-copy"><strong id="supabase-room-title">เข้าสู่ระบบเพื่ออ่านและบันทึกห้องใน Supabase</strong><span>บิล รายจ่าย และ PromptPay ยังจัดเก็บในอุปกรณ์นี้</span></div>
+      <div className="supabase-panel-copy"><strong id="supabase-room-title">เข้าสู่ระบบเพื่ออ่านและบันทึกห้องใน Supabase</strong><span>บิล รายจ่าย และข้อมูลบัญชีธนาคารยังจัดเก็บในอุปกรณ์นี้</span></div>
       <form className="supabase-login-form" onSubmit={event => void submit(event)}>
         <label><span>อีเมล</span><input type="email" autoComplete="email" required value={emailInput} onChange={event => setEmailInput(event.target.value)} /></label>
         <label><span>รหัสผ่าน</span><input type="password" autoComplete={mode === "signin" ? "current-password" : "new-password"} minLength={8} required value={password} onChange={event => setPassword(event.target.value)} /></label>

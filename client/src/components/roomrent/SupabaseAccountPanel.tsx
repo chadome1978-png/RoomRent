@@ -100,7 +100,7 @@ export function SupabaseAccountPanel({ configured, loading, email, ready, hasClo
   if (email && ready) return (
     <section className="supabase-rooms-panel is-connected" aria-labelledby="supabase-account-title">
       <div className="supabase-panel-icon"><ShieldCheck size={19} /></div>
-      <div className="supabase-panel-copy"><strong id="supabase-account-title">ข้อมูลจัดเก็บใน Cloud แล้ว</strong><span>{email}</span><span>ห้อง บิล รายจ่าย และการตั้งค่า PromptPay จัดเก็บใน Cloud ต้องเชื่อมต่ออินเทอร์เน็ตเพื่อใช้งาน</span></div>
+      <div className="supabase-panel-copy"><strong id="supabase-account-title">ข้อมูลจัดเก็บใน Cloud แล้ว</strong><span>{email}</span><span>ห้อง บิล รายจ่าย และข้อมูลบัญชีธนาคารจัดเก็บใน Cloud ต้องเชื่อมต่ออินเทอร์เน็ตเพื่อใช้งาน</span></div>
       <div className="supabase-panel-actions"><button type="button" className="button button-quiet button-sm" disabled={busy || actionBusy} onClick={() => void runAction(onSignOut)}><LogOut size={15} />ออกจากระบบ</button></div>
       {displayError && <p className="supabase-panel-error" role="alert">{displayError}</p>}
     </section>
@@ -115,14 +115,14 @@ export function SupabaseAccountPanel({ configured, loading, email, ready, hasClo
         <div className="supabase-panel-copy"><strong id="supabase-account-title">เตรียมบัญชี Cloud · {email}</strong><span>{hasCloudData ? "พบข้อมูล Cloud ที่ต้องสำรองและยืนยันการรวมก่อนเปิดใช้งาน" : "ยังไม่มีข้อมูลพร้อมใช้งานใน Cloud บัญชีนี้ โปรดเลือกวิธีเริ่มต้น"}</span></div>
         <div className="supabase-panel-copy" aria-label="สรุปข้อมูลเดิมที่รอรวม">
           <strong>ข้อมูลเดิมที่รอรวม</strong>
-          <span>{sourceData.rooms.length} ห้อง · {sourceData.invoices.length} บิล · {sourceData.expenses.length} รายจ่าย · PromptPay{sourceData.promptPay ? " ตั้งค่าแล้ว" : " ยังไม่ตั้งค่า"}</span>
+          <span>{sourceData.rooms.length} ห้อง · {sourceData.invoices.length} บิล · {sourceData.expenses.length} รายจ่าย · บัญชีธนาคาร{sourceData.promptPay ? " ตั้งค่าแล้ว" : " ยังไม่ตั้งค่า"}</span>
           <span>จำนวนนี้รวมข้อมูลจากทุกแหล่งก่อนตรวจรายการซ้ำ</span>
           <span>ข้อมูลจากอุปกรณ์และตารางห้องแบบเดิมยังไม่ถูกส่งขึ้นหรือรวมโดยอัตโนมัติ</span>
         </div>
         {hasSourceContent && <div className="supabase-panel-copy">
           <button type="button" className="button button-outline button-sm" disabled={busy || actionBusy} onClick={() => { onDownloadBackup(); setBackupDownloaded(true); setBackupChecked(false); }}><UploadCloud size={15} />ดาวน์โหลดไฟล์สำรองในเครื่อง (JSON)</button>
           <label><input type="checkbox" checked={backupChecked} disabled={!backupDownloaded || busy || actionBusy} onChange={event => setBackupChecked(event.target.checked)} /> ฉันดาวน์โหลดและเก็บไฟล์สำรองไว้แล้ว</label>
-          <button type="button" className="button button-primary button-sm" disabled={!canMigrate} onClick={() => void runAction(onMigrateLocalData)}><UploadCloud size={15} />สำรองและย้าย/รวมข้อมูล ({sourceData.rooms.length} ห้อง · {sourceData.invoices.length} บิล · {sourceData.expenses.length} รายจ่าย{sourceData.promptPay ? " · PromptPay" : ""})</button>
+          <button type="button" className="button button-primary button-sm" disabled={!canMigrate} onClick={() => void runAction(onMigrateLocalData)}><UploadCloud size={15} />สำรองและย้าย/รวมข้อมูล ({sourceData.rooms.length} ห้อง · {sourceData.invoices.length} บิล · {sourceData.expenses.length} รายจ่าย{sourceData.promptPay ? " · บัญชีธนาคาร" : ""})</button>
         </div>}
         <div className="supabase-panel-copy">
           <strong>หรือเริ่มบัญชี Cloud เปล่า</strong>

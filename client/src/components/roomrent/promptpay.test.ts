@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createPromptPayPayload, isValidBankAccount, isValidPromptPayId, normalizeBankAccount, normalizePromptPayId } from "./promptpay";
+import { createPromptPayPayload, hasPaymentRecipient, isValidBankAccount, isValidPromptPayId, normalizeBankAccount, normalizePromptPayId } from "./promptpay";
 
 describe("PromptPay QR payload", () => {
   it("normalizes a mobile ID and validates supported lengths", () => {
@@ -34,5 +34,10 @@ describe("PromptPay QR payload", () => {
     expect(normalizeBankAccount("123-456-7890")).toBe("1234567890");
     expect(isValidBankAccount("1234567890")).toBe(true);
     expect(isValidBankAccount("12345")).toBe(false);
+  });
+
+  it("requires a bank account for the current bank-only payment flow", () => {
+    expect(hasPaymentRecipient({ id: "0000000000", bankAccount: "1234567890" })).toBe(true);
+    expect(hasPaymentRecipient({ id: "0000000000" })).toBe(false);
   });
 });

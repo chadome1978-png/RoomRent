@@ -13,7 +13,7 @@ export function isValidBankAccount(value: string) {
 }
 
 export function hasPaymentRecipient(settings: { id: string; bankAccount?: string }) {
-  return isValidPromptPayId(settings.id) || isValidBankAccount(settings.bankAccount ?? "");
+  return isValidBankAccount(settings.bankAccount ?? "");
 }
 
 export function isValidPromptPayId(value: string) {

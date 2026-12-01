@@ -156,3 +156,10 @@ Service Worker ปรับเป็น `roomrent-pwa-v13` และแคชไ
 ตามคำขอผู้ใช้ ปรับชั้นนำเสนอจาก dark charcoal/pine เป็นธีมพาสเทลฟ้า–ชมพูที่ได้แรงบันดาลใจจากภาพอ้างอิง: พื้นหลังฟ้าอ่อน/ชมพูอ่อน, การ์ดสีขาวขอบชมพู, ปุ่มสีชมพู, accent ฟ้าอมเขียว และ welcome card ใช้ภาพอ้างอิงเป็นภาพตกแต่งด้านขวา. คงลำดับข้อมูล, ฟังก์ชัน, การพิมพ์บิลสีขาว, การอ่านง่าย, touch target และ responsive layout เดิมไว้; ใช้ `client/public/hello-kitty-ui.webp` เป็น asset ที่บีบอัดแล้ว และเพิ่ม reduced-motion fallback.
 
 ภายหลังผู้ใช้ขอให้เพิ่มการปรับแต่งเป็นโทน Dark จึงกำหนด Dark UI เป็นธีมหลักล่าสุด: charcoal/pine background, teal primary actions, green/amber/blue semantic status colors, dark cards/forms/dialogs และ welcome card ใช้ภาพประกอบแบบ dark overlay เพื่อรักษา mood เดียวกัน. Invoice paper ยังคงเป็นสีขาวสำหรับอ่าน/พิมพ์ และคง responsive/mobile กับ reduced-motion ไว้.
+
+## การเปลี่ยนช่องทางรับเงิน — 1 ธันวาคม 2569
+
+- เปลี่ยน flow รับชำระใน UI เป็นบัญชีธนาคารอย่างเดียว: ฟอร์มตั้งค่าไม่รับ PromptPay ID ใหม่, ใบแจ้งหนี้และการแชร์ LINE แสดงชื่อผู้รับ เลขบัญชี และยอดโอนโดยตรง
+- ไม่สร้าง QR จากเลขบัญชีธนาคารทั่วไป เพราะ QR ที่ไม่ใช่ payload ของธนาคาร/PromptPay จะไม่ใช่หลักฐานหรือคำสั่งชำระเงินจริงและอาจทำให้ผู้โอนเข้าใจผิด
+- คงฟิลด์ `PromptPaySettings.id` และ validator เดิมเพื่ออ่าน backup/shared data เก่าได้ แต่การบันทึกค่าตั้งค่าใหม่จะล้าง `id` และใช้ `bankAccount` เป็นช่องทางปัจจุบัน
+- เพิ่ม Service Worker cache เป็น `roomrent-pwa-v22` เพื่อให้ผู้ใช้ได้รับ frontend รุ่นใหม่หลังโหลดออนไลน์ครั้งถัดไป

@@ -45,9 +45,10 @@ export type RentalInvoice = {
 };
 
 export type PromptPaySettings = {
+  /** Retained for backward-compatible imports; new settings save this as an empty string. */
   id: string;
   recipientName: string;
-  /** Optional bank account for manual bank transfer; not used to create a PromptPay QR. */
+  /** Bank account used for manual transfer display on invoices and LINE shares. */
   bankAccount?: string;
 };
 

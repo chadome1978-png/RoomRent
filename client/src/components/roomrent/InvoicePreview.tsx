@@ -1,7 +1,7 @@
 import { Check, Copy, FileText, Pencil, Printer, QrCode, Settings2, Share2, Trash2, X } from "lucide-react";
 import { useState } from "react";
 import { PromptPayQr } from "./PromptPayQr";
-import { hasPaymentRecipient, isValidPromptPayId } from "./promptpay";
+import { hasPaymentRecipient } from "./promptpay";
 import { createInvoiceShareImage } from "./invoiceShare";
 import { formatMoney, formatPeriod, formatThaiDate, type PromptPaySettings, type RentalInvoice } from "./types";
 
@@ -36,9 +36,8 @@ function invoiceMessage(invoice: RentalInvoice, settings?: PromptPaySettings) {
     `ครบกำหนด ${formatThaiDate(invoice.dueDate)}`,
     invoice.note ? `หมายเหตุ: ${invoice.note}` : "",
     settings?.recipientName ? `ผู้รับเงิน: ${settings.recipientName}` : "",
-    settings?.id ? `PromptPay: ${settings.id}` : "",
     settings?.bankAccount ? `เลขบัญชีธนาคาร: ${settings.bankAccount}` : "",
-    "QR PromptPay ไม่ล็อกยอดเงิน กรุณาตรวจสอบและกรอกยอดก่อนยืนยัน",
+    "กรุณาโอนเข้าบัญชีธนาคารและตรวจสอบชื่อผู้รับกับยอดเงินก่อนยืนยัน",
     "ขอบคุณค่ะ/ครับ",
   ].filter(Boolean).join("\n");
 }
@@ -77,7 +76,7 @@ export function InvoicePreview({ invoice, onClose, onSetPaid, onDelete, onEdit, 
 
   async function shareInvoiceToLine() {
     if (!promptPaySettings || !hasPaymentRecipient(promptPaySettings)) {
-      setShareMessage("กรุณาตั้งค่า PromptPay ID หรือเลขที่บัญชีธนาคารก่อนแชร์ใบแจ้งหนี้");
+      setShareMessage("กรุณาตั้งค่าเลขที่บัญชีธนาคารก่อนแชร์ใบแจ้งหนี้");
       return;
     }
     setSharing(true);
@@ -137,14 +136,14 @@ export function InvoicePreview({ invoice, onClose, onSetPaid, onDelete, onEdit, 
             {recordedPaidAmount > 0 && <div className="invoice-payment-paid">รับชำระแล้ว {formatMoney(recordedPaidAmount)} · คงค้าง {formatMoney(outstandingAmount)}</div>}
             {invoice.note && <div className="invoice-note"><span>หมายเหตุ</span><p>{invoice.note}</p></div>}
             {invoice.status !== "paid" ? (
-              <section className="invoice-payment" aria-label="QR PromptPay สำหรับชำระบิล">
+              <section className="invoice-payment" aria-label="บัญชีธนาคารสำหรับชำระบิล">
                 <div className="invoice-payment-heading">
-                  <div><span>{promptPaySettings && !isValidPromptPayId(promptPaySettings.id) ? "โอนเข้าบัญชีธนาคาร" : "ชำระผ่าน PromptPay"}</span><strong>{promptPaySettings?.recipientName ?? "ยังไม่ได้ตั้งค่าผู้รับเงิน"}</strong></div>
-                  <button className="text-button no-print" onClick={onConfigurePromptPay}><Settings2 size={14} />{promptPaySettings ? "แก้ไขข้อมูลรับเงิน" : "ตั้งค่า PromptPay"}</button>
+                  <div><span>โอนเข้าบัญชีธนาคาร</span><strong>{promptPaySettings?.recipientName ?? "ยังไม่ได้ตั้งค่าผู้รับเงิน"}</strong></div>
+                  <button className="text-button no-print" onClick={onConfigurePromptPay}><Settings2 size={14} />{promptPaySettings ? "แก้ไขบัญชีธนาคาร" : "ตั้งค่าบัญชีธนาคาร"}</button>
                 </div>
                 {promptPaySettings
                   ? <PromptPayQr settings={promptPaySettings} amount={outstandingAmount || invoice.totalAmount} />
-                  : <div className="promptpay-not-configured"><QrCode size={24} /><span>ตั้งค่า PromptPay ID เพื่อสร้าง QR ที่ระบุยอดบิลนี้</span></div>}
+                  : <div className="promptpay-not-configured"><QrCode size={24} /><span>ตั้งค่าเลขที่บัญชีธนาคารเพื่อแสดงข้อมูลการโอนในบิลนี้</span></div>}
               </section>
             ) : (
               <div className="invoice-payment-paid">บิลนี้ชำระครบแล้ว · ซ่อน QR เพื่อป้องกันการชำระซ้ำ</div>
